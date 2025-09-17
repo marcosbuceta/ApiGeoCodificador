@@ -7,17 +7,21 @@ using RabbitMQ.Client;
 using System.Text.Json;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Geo.Api.Controllers
 {
+    [Authorize] // requiere token válido
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class GeolocalizarController : ControllerBase
     {
         private readonly AppDbContext _db;
         private readonly IModel _channel;
         private readonly string _exchange;
         private readonly string _routingKey;
+
 
         public GeolocalizarController(AppDbContext db, IModel channel, IConfiguration cfg)
         {
@@ -28,7 +32,8 @@ namespace Geo.Api.Controllers
         }
 
         [HttpPost]
-        [Route("/geolocalizar")]
+        [Route("geolocalizar")]
+        [ProducesResponseType(typeof(GeocodingRequest),StatusCodes.Status201Created)]
         public async Task<IActionResult> Post([FromBody] RequestDto dto)
         {
             var id = Guid.NewGuid();
@@ -70,7 +75,7 @@ namespace Geo.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/geocodificar")]
+        [Route("geocodificar")]
         public IActionResult Get([FromQuery] string id)
         {
             if (!Guid.TryParse(id, out var gid)) return BadRequest("Invalid id");
